@@ -1,0 +1,374 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0D1117"
+    android:orientation="vertical"
+    android:paddingStart="16dp"
+    android:paddingTop="12dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="12dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:letterSpacing="0.15"
+        android:text="ARRAYLIST PREVIEW"
+        android:textAllCaps="true"
+        android:textColor="#8AFFFFFF"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+
+    <FrameLayout
+        android:id="@+id/preview"
+        android:layout_width="match_parent"
+        android:layout_height="300dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/preview_bg">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:text="GAME SCREEN"
+            android:textColor="#28FFFFFF"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <dev1503.openhal4a.HorionArrayList
+            android:id="@+id/arraylist"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </FrameLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="8dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="24dp">
+
+        <TextView
+            style="@style/ControlSectionLabel"
+            android:text="Border Mode" />
+
+        <RadioGroup
+            android:id="@+id/modeGroup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/modeNone"
+                android:layout_weight="1"
+                android:text="None" />
+
+            <RadioButton
+                android:id="@+id/modeOutline"
+                android:layout_weight="1"
+                android:text="Outline" />
+
+            <RadioButton
+                android:id="@+id/modeEdge"
+                android:layout_weight="1"
+                android:text="Edge Line" />
+
+            <RadioButton
+                android:id="@+id/modeRounded"
+                android:layout_weight="1"
+                android:text="Rounded" />
+        </RadioGroup>
+
+        <TextView
+            style="@style/ControlSectionLabel"
+            android:text="Color" />
+
+        <RadioGroup
+            android:id="@+id/colorGroup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/colorRainbow"
+                android:layout_weight="1"
+                android:text="Rainbow" />
+
+            <RadioButton
+                android:id="@+id/colorCategorized"
+                android:layout_weight="1"
+                android:text="Categorized" />
+
+            <RadioButton
+                android:id="@+id/colorCustom"
+                android:layout_weight="1"
+                android:text="Custom" />
+        </RadioGroup>
+
+        <TextView
+            style="@style/ControlSectionLabel"
+            android:text="Rainbow Palette" />
+
+        <RadioGroup
+            android:id="@+id/rainbowGroup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/rainbowPastel"
+                android:layout_weight="1"
+                android:text="Pastel" />
+
+            <RadioButton
+                android:id="@+id/rainbowSaturated"
+                android:layout_weight="1"
+                android:text="Saturated" />
+        </RadioGroup>
+
+        <TextView
+            style="@style/ControlSectionLabel"
+            android:text="Custom Color" />
+
+        <LinearLayout
+            android:id="@+id/customColorRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal" />
+
+        <TextView
+            style="@style/ControlSectionLabel"
+            android:text="Background" />
+
+        <LinearLayout
+            android:id="@+id/bgColorRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal" />
+
+        <TextView
+            style="@style/ControlSectionLabel"
+            android:text="Text Size (sp)" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <SeekBar
+                android:id="@+id/textSizeSlider"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:max="220"
+                android:progress="60" />
+
+            <TextView
+                android:id="@+id/textSizeValue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="14.0"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/ControlSectionLabel"
+            android:text="Border Thickness (dp)" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <SeekBar
+                android:id="@+id/borderThicknessSlider"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:max="90"
+                android:progress="18" />
+
+            <TextView
+                android:id="@+id/borderThicknessValue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="1.4"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/ControlSectionLabel"
+            android:text="Row Padding (dp)" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <SeekBar
+                android:id="@+id/paddingSlider"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:max="100"
+                android:progress="60" />
+
+            <TextView
+                android:id="@+id/paddingValue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="6.0"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/ControlSectionLabel"
+            android:text="Font" />
+
+        <RadioGroup
+            android:id="@+id/fontGroup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/fontSans"
+                android:layout_weight="1"
+                android:text="Sans" />
+
+            <RadioButton
+                android:id="@+id/fontSerif"
+                android:layout_weight="1"
+                android:text="Serif" />
+
+            <RadioButton
+                android:id="@+id/fontMono"
+                android:layout_weight="1"
+                android:text="Mono" />
+
+            <RadioButton
+                android:id="@+id/fontCondensed"
+                android:layout_weight="1"
+                android:text="Condensed" />
+        </RadioGroup>
+
+        <TextView
+            style="@style/ControlSectionLabel"
+            android:text="Horizontal Gravity" />
+
+        <RadioGroup
+            android:id="@+id/gravityHGroup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/gravityLeft"
+                android:layout_weight="1"
+                android:text="Left" />
+
+            <RadioButton
+                android:id="@+id/gravityRight"
+                android:layout_weight="1"
+                android:text="Right" />
+        </RadioGroup>
+
+        <TextView
+            style="@style/ControlSectionLabel"
+            android:text="Vertical Gravity" />
+
+        <RadioGroup
+            android:id="@+id/gravityVGroup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/gravityTop"
+                android:layout_weight="1"
+                android:text="Top" />
+
+            <RadioButton
+                android:id="@+id/gravityBottom"
+                android:layout_weight="1"
+                android:text="Bottom" />
+        </RadioGroup>
+
+        <TextView
+            style="@style/ControlSectionLabel"
+            android:text="Animations" />
+
+        <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/closingAnimSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:text="Item Closing Animation" />
+
+        <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/gravityAnimSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:text="Gravity Changing Animation" />
+
+        <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/showKeybindsSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:text="Show Keybinds" />
+
+        <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/showModesSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:text="Show Modes" />
+
+        <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/touchModelSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:checked="false"
+            android:text="Touch Model (block touches)" />
+
+        <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/textShadowSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:text="Text Shadow" />
+
+        <TextView
+            style="@style/ControlSectionLabel"
+            android:text="Feature List (Fixed)" />
+
+            <LinearLayout
+                android:id="@+id/featureRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+
+        </LinearLayout>
+
+    </ScrollView>
+
+</LinearLayout>
