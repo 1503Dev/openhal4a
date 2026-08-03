@@ -156,7 +156,7 @@
 
         <TextView
             style="@style/ControlSectionLabel"
-            android:text="Text Size (sp)" />
+            android:text="Text Size (px)" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -169,7 +169,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:max="220"
+                android:max="500"
                 android:progress="60" />
 
             <TextView
@@ -184,7 +184,7 @@
 
         <TextView
             style="@style/ControlSectionLabel"
-            android:text="Border Thickness (dp)" />
+            android:text="Border Thickness (px)" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -197,7 +197,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:max="90"
+                android:max="150"
                 android:progress="18" />
 
             <TextView
@@ -212,7 +212,7 @@
 
         <TextView
             style="@style/ControlSectionLabel"
-            android:text="Row Padding (dp)" />
+            android:text="Row Padding (px)" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -225,7 +225,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:max="100"
+                android:max="200"
                 android:progress="60" />
 
             <TextView
@@ -234,6 +234,34 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:text="6.0"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/ControlSectionLabel"
+            android:text="Corner Radius (px)" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <SeekBar
+                android:id="@+id/cornerRadiusSlider"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:max="200"
+                android:progress="40" />
+
+            <TextView
+                android:id="@+id/cornerRadiusValue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="4.0"
                 android:textColor="#FFFFFF"
                 android:textSize="12sp" />
         </LinearLayout>

@@ -8,12 +8,10 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.RectF
 import android.graphics.Typeface
 import android.os.Handler
 import android.os.Looper
 import android.util.AttributeSet
-import android.util.TypedValue
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -64,11 +62,11 @@ class HorionArrayList : View {
             invalidate()
         }
 
-    var textSizeSp: Float = 14f
+    var textSize: Float = DEFAULT_TEXT_SIZE_PX
         set(value) {
             if (field != value) {
                 field = value
-                textPaint.textSize = spToPx(value)
+                textPaint.textSize = value
                 refreshBorderPaints()
                 requestLayout()
                 invalidate()
@@ -80,6 +78,12 @@ class HorionArrayList : View {
             field = value
             refreshBorderPaints()
             requestLayout()
+            invalidate()
+        }
+
+    var cornerRadius: Float = DEFAULT_CORNER_RADIUS_PX
+        set(value) {
+            field = value
             invalidate()
         }
 
@@ -154,7 +158,7 @@ class HorionArrayList : View {
     private val categoryColors = HashMap<Int, Int>()
 
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        textSize = spToPx(TEXT_SIZE_SP)
+        textSize = DEFAULT_TEXT_SIZE_PX
         typeface = Typeface.DEFAULT
         isAntiAlias = true
     }
@@ -186,8 +190,6 @@ class HorionArrayList : View {
 
     private var baseHue = 0f
     private var lastFrameTime = 0L
-
-    private val cornerRadius = dpToPx(ROUNDED_RADIUS_DP)
 
     private class RowLayout(
         val entry: Map.Entry<Int, ArrayListItem>,
@@ -317,7 +319,21 @@ class HorionArrayList : View {
         }
 
         for ((index, layout) in rowLayouts.withIndex()) {
-            drawRowBackground(canvas, positions[index], rowY[index], layout.width, rowH, index, count)
+            val prev = if (index > 0) rowLayouts[index - 1] else null
+            val next = if (index < count - 1) rowLayouts[index + 1] else null
+            drawRowBackground(
+                canvas,
+                positions[index],
+                rowY[index],
+                layout.width,
+                rowH,
+                index,
+                count,
+                prev?.width,
+                next?.width,
+                prev?.let { borderXOf(it.x, it.width) },
+                next?.let { borderXOf(it.x, it.width) }
+            )
         }
         for ((index, layout) in rowLayouts.withIndex()) {
             drawRowText(canvas, layout.entry.value, positions[index], rowY[index], layout.width, rowH, index, count)
@@ -336,6 +352,8 @@ class HorionArrayList : View {
                 count,
                 prev?.let { borderXOf(it.x, it.width) },
                 next?.let { borderXOf(it.x, it.width) },
+                prev?.width,
+                next?.width,
                 prev != null && layout.width > prev.width,
                 next != null && layout.width > next.width
             )
@@ -372,7 +390,11 @@ class HorionArrayList : View {
         width: Float,
         height: Float,
         index: Int,
-        count: Int
+        count: Int,
+        prevWidth: Float?,
+        nextWidth: Float?,
+        prevBorderX: Float?,
+        nextBorderX: Float?
     ) {
         backgroundPaint.color = backgroundColor
         if (mode != ArrayListMode.ROUNDED) {
@@ -381,27 +403,76 @@ class HorionArrayList : View {
         }
 
         val freeRight = isLeftGravity()
-        val roundTopLeft = !freeRight && index == 0
-        val roundTopRight = freeRight && index == 0
-        val roundBottomLeft = !freeRight && index == count - 1
-        val roundBottomRight = freeRight && index == count - 1
-        val r = cornerRadius
+        val r = min(cornerRadius, min(width, height) / 2f)
 
-        if (!roundTopLeft && !roundTopRight && !roundBottomLeft && !roundBottomRight) {
+        val widthChangeAtTop = index > 0 && prevWidth != null && prevWidth != width
+        val widthChangeAtBottom = index < count - 1 && nextWidth != null && nextWidth != width
+
+        val longerThanPrev = index > 0 && prevWidth != null && width > prevWidth
+        val longerThanNext = index < count - 1 && nextWidth != null && width > nextWidth
+
+        val roundTop = (index == 0 && isBottomGravity()) || longerThanPrev
+        val roundBottom = (index == count - 1 && isTopGravity()) || longerThanNext
+
+        if (!roundTop && !roundBottom) {
             canvas.drawRect(x, y, x + width, y + height, backgroundPaint)
             return
         }
 
+        val topR = if (longerThanPrev) min(r, abs(width - prevWidth!!) / 2f) else r
+        val bottomR = if (longerThanNext) min(r, abs(width - nextWidth!!) / 2f) else r
+
+        val roundTopLeft = roundTop && !freeRight
+        val roundTopRight = roundTop && freeRight
+        val roundBottomLeft = roundBottom && !freeRight
+        val roundBottomRight = roundBottom && freeRight
+
         val path = Path()
-        path.moveTo(x + (if (roundTopLeft) r else 0f), y)
-        path.lineTo(x + width - (if (roundTopRight) r else 0f), y)
-        if (roundTopRight) path.quadTo(x + width, y, x + width, y + r)
-        path.lineTo(x + width, y + height - (if (roundBottomRight) r else 0f))
-        if (roundBottomRight) path.quadTo(x + width, y + height, x + width - r, y + height)
-        path.lineTo(x + (if (roundBottomLeft) r else 0f), y + height)
-        if (roundBottomLeft) path.quadTo(x, y + height, x, y + height - r)
-        path.lineTo(x, y + (if (roundTopLeft) r else 0f))
-        if (roundTopLeft) path.quadTo(x, y, x + r, y)
+        path.moveTo(x + (if (roundTopLeft) topR else 0f), y)
+        path.lineTo(x + width - (if (roundTopRight) topR else 0f), y)
+        if (roundTopRight) path.quadTo(x + width, y, x + width, y + topR)
+        path.lineTo(x + width, y + height - (if (roundBottomRight) bottomR else 0f))
+        if (roundBottomRight) path.quadTo(x + width, y + height, x + width - bottomR, y + height)
+        path.lineTo(x + (if (roundBottomLeft) bottomR else 0f), y + height)
+        if (roundBottomLeft) path.quadTo(x, y + height, x, y + height - bottomR)
+        path.lineTo(x, y + (if (roundTopLeft) topR else 0f))
+        if (roundTopLeft) path.quadTo(x, y, x + topR, y)
+        path.close()
+        canvas.drawPath(path, backgroundPaint)
+
+        if (longerThanPrev && prevBorderX != null) {
+            drawBackgroundConnector(canvas, prevBorderX, y, topR, top = true, freeRight)
+        }
+        if (longerThanNext && nextBorderX != null) {
+            drawBackgroundConnector(canvas, nextBorderX, y + height, bottomR, top = false, freeRight)
+        }
+    }
+
+    private fun drawBackgroundConnector(
+        canvas: Canvas,
+        farX: Float,
+        y: Float,
+        r: Float,
+        top: Boolean,
+        freeRight: Boolean
+    ) {
+        if (r <= 0f) return
+        val dir = if (freeRight) r else -r
+        val dy = if (top) -r else r
+        val path = Path()
+        path.moveTo(farX, y)
+        path.lineTo(farX + dir, y)
+        path.addArc(
+            farX + dir - r, y + dy - r,
+            farX + dir + r, y + dy + r,
+            if (dy > 0f) 270f else 90f,
+            if (freeRight) {
+                if (top) 90f else -90f
+            } else {
+                if (top) -90f else 90f
+            }
+        )
+        path.lineTo(farX, y)
         path.close()
         canvas.drawPath(path, backgroundPaint)
     }
@@ -425,7 +496,7 @@ class HorionArrayList : View {
         val modeWidth = if (modeText != null) textPaint.measureText(modeText) else 0f
         val fm = textPaint.fontMetrics
         val baseline = y + (rowHeight - (fm.descent - fm.ascent)) / 2f - fm.ascent
-        val padH = dpToPx(rowPadding)
+        val padH = rowPadding
 
         if (isRightGravity()) {
             val modeX = x + rowWidth - padH - modeWidth
@@ -477,6 +548,8 @@ class HorionArrayList : View {
         count: Int,
         prevBorderX: Float?,
         nextBorderX: Float?,
+        prevWidth: Float?,
+        nextWidth: Float?,
         drawTopConnector: Boolean,
         drawBottomConnector: Boolean
     ) {
@@ -488,8 +561,8 @@ class HorionArrayList : View {
                 canvas.drawLine(lineX, y, lineX, y + height, edgeLinePaint)
                 return
             }
-            ArrayListMode.OUTLINE -> drawRowOutline(canvas, item, x, y, width, height, index, count, prevBorderX, nextBorderX, drawTopConnector, drawBottomConnector, 0f)
-            ArrayListMode.ROUNDED -> drawRowOutline(canvas, item, x, y, width, height, index, count, prevBorderX, nextBorderX, drawTopConnector, drawBottomConnector, cornerRadius)
+            ArrayListMode.OUTLINE -> drawRowOutline(canvas, item, x, y, width, height, index, count, prevBorderX, nextBorderX, prevWidth, nextWidth, drawTopConnector, drawBottomConnector, 0f)
+            ArrayListMode.ROUNDED -> drawRowOutline(canvas, item, x, y, width, height, index, count, prevBorderX, nextBorderX, prevWidth, nextWidth, drawTopConnector, drawBottomConnector, cornerRadius)
         }
     }
 
@@ -504,6 +577,8 @@ class HorionArrayList : View {
         count: Int,
         prevBorderX: Float?,
         nextBorderX: Float?,
+        prevWidth: Float?,
+        nextWidth: Float?,
         drawTopConnector: Boolean,
         drawBottomConnector: Boolean,
         radius: Float
@@ -515,16 +590,21 @@ class HorionArrayList : View {
         val topOuter = index == 0 && isBottomGravity()
         val bottomOuter = index == count - 1 && isTopGravity()
 
-        val topInset = when {
-            index > 0 -> r
+        val widthChangeAtTop = index > 0 && prevWidth != null && prevWidth != width
+        val widthChangeAtBottom = index < count - 1 && nextWidth != null && nextWidth != width
+
+        val topR = when {
+            widthChangeAtTop -> min(r, abs(width - prevWidth!!) / 2f)
             topOuter -> r
             else -> 0f
         }
-        val bottomInset = when {
-            index < count - 1 -> r
+        val bottomR = when {
+            widthChangeAtBottom -> min(r, abs(width - nextWidth!!) / 2f)
             bottomOuter -> r
             else -> 0f
         }
+        val topInset = topR
+        val bottomInset = bottomR
 
         canvas.drawLine(borderX, y + topInset, borderX, y + height - bottomInset, strokePaint)
 
@@ -561,10 +641,10 @@ class HorionArrayList : View {
         }
 
         if (drawTopConnector && prevBorderX != null) {
-            drawConnector(canvas, borderX, prevBorderX, y, r, top = true, freeRight)
+            drawConnector(canvas, borderX, prevBorderX, y, topR, top = true, freeRight)
         }
         if (drawBottomConnector && nextBorderX != null) {
-            drawConnector(canvas, borderX, nextBorderX, y + height, r, top = false, freeRight)
+            drawConnector(canvas, borderX, nextBorderX, y + height, bottomR, top = false, freeRight)
         }
     }
 
@@ -812,13 +892,13 @@ class HorionArrayList : View {
         val modeText = modeTextFor(item)
         val fullText = if (modeText != null) mainText + modeText else mainText
         val textWidth = textPaint.measureText(fullText)
-        val padH = dpToPx(rowPadding)
+        val padH = rowPadding
         return textWidth + padH * 2f
     }
 
     private fun fontStrokeWidth(): Float = textPaint.textSize / FONT_STROKE_DIVISOR
 
-    private fun borderStrokeWidth(): Float = borderThickness?.let { dpToPx(it) } ?: fontStrokeWidth()
+    private fun borderStrokeWidth(): Float = borderThickness ?: fontStrokeWidth()
 
     private fun refreshBorderPaints() {
         val width = borderStrokeWidth()
@@ -842,7 +922,7 @@ class HorionArrayList : View {
 
     private fun rowHeight(): Float {
         val fm = textPaint.fontMetrics
-        return fm.descent - fm.ascent + dpToPx(rowPadding * 0.5f) * 2f
+        return fm.descent - fm.ascent + rowPadding
     }
 
     private fun isRightGravity() = (gravity and Gravity.RIGHT) == Gravity.RIGHT
@@ -850,16 +930,10 @@ class HorionArrayList : View {
     private fun isTopGravity() = (gravity and Gravity.TOP) == Gravity.TOP
     private fun isBottomGravity() = (gravity and Gravity.BOTTOM) == Gravity.BOTTOM
 
-    private fun dpToPx(dp: Float): Float =
-        TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, dp, resources.displayMetrics)
-
-    private fun spToPx(sp: Float): Float =
-        TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, resources.displayMetrics)
-
     companion object {
-        private const val TEXT_SIZE_SP = 14f
+        private const val DEFAULT_TEXT_SIZE_PX = 14f
         private const val FONT_STROKE_DIVISOR = 10f
-        private const val ROUNDED_RADIUS_DP = 4f
+        private const val DEFAULT_CORNER_RADIUS_PX = 8f
         private const val SLIDE_DURATION_MS = 400L
         private const val GRAVITY_SLIDE_DURATION_MS = 300L
         private const val EXIT_FINISH_DELAY_MS = 75L

@@ -38,8 +38,8 @@ class MainActivity : AppCompatActivity() {
         FeatureDef(4, "Reach", mode = "3.00 Blocks", category = 2),
         FeatureDef(5, "NoFall", "NUMPAD3", category = 1),
         FeatureDef(8, "AutoSprint", null, "Normal", category = 1),
-        FeatureDef(9, "1503Dev", "OpenHAL4a", "v1.0.0", category = 0),
-        FeatureDef(10, "OpenSourceCode", "according to", "LGPL license", category = 0)
+        FeatureDef(9, "1503Dev", "OpenHAL4a", "v1.0.1", category = 0),
+        FeatureDef(10, "OpenSourceCode", "according to", "LGPL-v2.1", category = 0)
     )
     private val presentIds = HashSet<Int>()
     private val featureButtons = HashMap<Int, MaterialButton>()
@@ -81,6 +81,7 @@ class MainActivity : AppCompatActivity() {
         setupAnimationControls()
         setupTextSizeControls()
         setupBorderThicknessControls()
+        setupCornerRadiusControls()
         setupPaddingControls()
         setupFontControls()
 
@@ -114,6 +115,25 @@ class MainActivity : AppCompatActivity() {
         })
     }
 
+    private fun setupCornerRadiusControls() {
+        val slider = findViewById<SeekBar>(R.id.cornerRadiusSlider)
+        val valueView = findViewById<TextView>(R.id.cornerRadiusValue)
+        slider.progress = 40
+        arrayList.cornerRadius = 4f
+        valueView.text = "4.0"
+        slider.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                val value = progress * 0.1f
+                arrayList.cornerRadius = value
+                valueView.text = String.format("%.1f", value)
+            }
+
+            override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {}
+        })
+    }
+
     private fun setupFontControls() {
         val group = findViewById<RadioGroup>(R.id.fontGroup)
         group.check(R.id.fontSans)
@@ -131,12 +151,12 @@ class MainActivity : AppCompatActivity() {
         val slider = findViewById<SeekBar>(R.id.textSizeSlider)
         val valueView = findViewById<TextView>(R.id.textSizeValue)
         slider.progress = 60
-        arrayList.textSizeSp = 14f
+        arrayList.textSize = 14f
         valueView.text = "14.0"
         slider.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                 val value = 8f + progress * 0.1f
-                arrayList.textSizeSp = value
+                arrayList.textSize = value
                 valueView.text = String.format("%.1f", value)
             }
 

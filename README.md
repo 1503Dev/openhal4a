@@ -19,7 +19,7 @@ repositories {
     }
 }
 dependencies {
-    implementation("dev1503.openhal4a:openhal4a:1.0.0")
+    implementation("dev1503.openhal4a:openhal4a:1.0.1")
 }
 ```
 
@@ -126,9 +126,9 @@ arrayList.rainbow = ArrayListRainbow.PASTEL
 arrayList.backgroundColor = 0x9A000000.toInt()
 ```
 
-### 设置文字大小(sp)
+### 设置文字大小(px)
 ```kotlin
-arrayList.textSizeSp = 14f
+arrayList.textSize = 14f
 ```
 
 ### 设置字体
@@ -136,14 +136,18 @@ arrayList.textSizeSp = 14f
 arrayList.font = Typeface.DEFAULT
 ```
 
-### 设置边框宽度(dp)
+### 设置边框宽度(px)
 ```kotlin
 arrayList.borderThickness = 1.4f
 ```
 
-### 设置内边距(dp)
+### 设置内边距(px)
 ```kotlin
 arrayList.rowPadding = 6f
+```
+### 设置圆角半径(px)
+```kotlin
+arrayList.cornerRadius = 8f
 ```
 
 ### 设置重力
